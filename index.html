@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- SEO -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MediTrack — Medicine Reminder & Monthly Tracker</title>
+  <meta name="description" content="MediTrack is a free, offline-first medicine reminder and monthly tracker. Add medicines, get reminders, mark done, view colorful calendar stats — per user logins." />
+  <meta name="keywords" content="medicine reminder, pill tracker, health tracker, calendar, notifications, offline app" />
+  <meta property="og:title" content="MediTrack — Medicine Reminder & Monthly Tracker" />
+  <meta property="og:description" content="Add medicines, get reminders, and track what you took this month — per patient, per login. Works offline." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#4f46e5" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="logo-pill" aria-hidden="true">💊</span>
+        <span class="brand-text">MediTrack</span>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+        <div id="authArea" class="auth-area"></div>
+      </div>
+    </header>
+
+    <!-- Auth Modal -->
+    <dialog id="authModal" class="modal">
+      <form method="dialog" class="modal-card" id="authForm">
+        <div class="modal-header">
+          <h3 id="authTitle">Sign up</h3>
+          <button type="button" class="icon-btn" id="authClose" aria-label="Close">✕</button>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab active" id="tabSignup">Sign up</button>
+          <button type="button" class="tab" id="tabLogin">Login</button>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Username</span>
+            <input id="authUsername" type="text" placeholder="e.g. babu123" required />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="authPassword" type="password" placeholder="Minimum 4 characters" required minlength="4" />
+          </label>
+        </div>
+
+        <button id="authSubmit" class="btn primary w-full" type="submit">Create account</button>
+        <p class="muted sm">Local demo auth only. Your data stays in this browser.</p>
+      </form>
+    </dialog>
+
+    <!-- App -->
+    <main id="app" class="container hidden" aria-live="polite">
+      <!-- Patient -->
+      <section class="card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="emoji">🧑‍⚕️</span><h2>Patient</h2>
+          </div>
+          <div class="section-actions">
+            <button id="savePatientBtn" class="btn">Save</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          <label class="field">
+            <span>Full name</span>
+            <input id="patientName" type="text" placeholder="e.g. Aarav Banerjee" />
+          </label>
+          <label class="field">
+            <span>Age</span>
+            <input id="patientAge" type="number" min="0" max="120" placeholder="e.g. 27" />
+          </label>
+          <label class="field">
+            <span>Blood group</span>
+            <input id="patientBlood" type="text" placeholder="e.g. O+, B-, AB+" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Add Medicine -->
+      <section class="card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="emoji">➕</span><h2>Add Medicine</h2>
+          </div>
+          <div class="section-actions">
+            <button id="markAllDoneBtn" class="btn ghost" title="Mark all medicines done for today">Mark all done</button>
+          </div>
+        </div>
+        <form id="addMedForm" class="grid-4">
+          <label class="field">
+            <span>Medicine name</span>
+            <input id="medName" type="text" placeholder="e.g. Paracetamol 500mg" required />
+          </label>
+          <label class="field">
+            <span>Dose / Notes</span>
+            <input id="medDose" type="text" placeholder="e.g. 1 tablet after lunch" />
+          </label>
+          <label class="field">
+            <span>Time</span>
+            <input id="medTime" type="time" placeholder="HH:MM" aria-label="Time (HH:MM)" required />
+          </label>
+          <div class="field align-end">
+            <button class="btn primary w-full" type="submit">Add</button>
+          </div>
+        </form>
+        <p class="muted sm">Tip: Allow notifications so we can remind you at the selected time.</p>
+      </section>
+
+      <!-- Today’s Medicines -->
+      <section class="card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="emoji">🗒️</span><h2>Today’s Medicines</h2>
+          </div>
+          <div class="section-actions">
+            <button id="clearTodayBtn" class="btn ghost">Clear today’s records</button>
+            <button id="exportCsvBtn" class="btn ghost">Export CSV</button>
+          </div>
+        </div>
+        <div id="medList" class="list"></div>
+      </section>
+
+      <!-- Calendar + Tracking -->
+      <section class="grid-2-col">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">
+              <span class="emoji">📅</span><h2 id="monthLabel">This Month</h2>
+            </div>
+            <div class="section-actions">
+              <div class="calendar-nav">
+                <button id="prevMonth" class="icon-btn" aria-label="Previous month">◀</button>
+                <button id="nextMonth" class="icon-btn" aria-label="Next month">▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="calendar" id="calendarGrid" aria-label="Monthly tracker calendar"></div>
+          <p class="muted sm">Red badge = how many meds you marked as done that day.</p>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">
+              <span class="emoji">📈</span><h2>Tracking</h2>
+            </div>
+          </div>
+          <div id="historyList" class="history"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer (SEO copy) -->
+    <footer class="footer card">
+      <h3>About MediTrack</h3>
+      <p>
+        MediTrack is a free, offline-first medicine reminder and monthly tracking tool. Add your medicines,
+        schedule daily times, receive optional browser notifications, and mark doses as done. Your private data
+        is stored locally in this browser — no server required.
+      </p>
+      <h4>How this app helps</h4>
+      <ul>
+        <li>Reduces missed doses with friendly reminders</li>
+        <li>Tracks adherence with a clear monthly calendar</li>
+        <li>Works even without internet (local storage)</li>
+        <li>Separate dashboards via simple per-user login</li>
+      </ul>
+      <p class="muted sm">Disclaimer: This tool does not provide medical advice. Always follow your doctor’s instructions.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
